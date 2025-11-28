@@ -1,0 +1,81 @@
+# version: '3.8'
+# services:
+#   mysql:
+#     image: mysql:8.0
+#     container_name: my-mysql
+#     environment:
+#       MYSQL_ROOT_PASSWORD: rootpassword
+#       MYSQL_DATABASE: petdb
+#       MYSQL_USER: appuser
+#       MYSQL_PASSWORD: apppass
+#     ports:
+#       - "3308:3306"
+#     healthcheck:
+#       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+#     volumes:
+#       - mysql-data:/var/lib/mysql
+
+#   backend:
+#     image: sample-project2:v1.0     # build earlier or use image: build: .
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     depends_on:
+#       mysql:
+#         condition: service_healthy
+#     environment:
+#       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/petdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+#       SPRING_DATASOURCE_USERNAME: appuser
+#       SPRING_DATASOURCE_PASSWORD: apppass
+#       SPRING_PROFILES_ACTIVE: prod
+#     ports:
+#       - "8091:8091"
+
+# volumes:
+#   mysql-data:
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: petdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: sample-project2:v1.0
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/petdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: appuser
+      SPRING_DATASOURCE_PASSWORD: apppass
+    ports:
+      - "8091:8091"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: sample-frontend:v1.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:

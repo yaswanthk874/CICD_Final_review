@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: yaswanth7332/sample-project2:v1.0   # your Docker Hub image
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8091
+        env:
+          - name: SPRING_DATASOURCE_URL
+            value: "jdbc:mysql://db:3306/petdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+          - name: SPRING_DATASOURCE_USERNAME
+            value: "appuser"
+          - name: SPRING_DATASOURCE_PASSWORD
+            value: "apppass"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 8091
+      targetPort: 8091
+  type: ClusterIP
